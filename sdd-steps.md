@@ -295,3 +295,26 @@ Requisitos:
 ```
 
 Nota para o `/speckit-plan`: pipeline em GitHub Actions disparado ao criar ou alterar um post → script limpa o MDX → API de clonagem de voz (ex.: ElevenLabs) → upload do `.mp3` em storage gratuito (Cloudflare R2 ou Vercel Blob) → grava `audioUrl` no frontmatter. **Atenção ao custo:** clonagem de voz costuma exigir plano pago. Confirmar preço antes de especificar.
+
+#### Spec 006 — Quick thoughts (pensamentos rápidos)
+
+```text
+/speckit-specify
+Adicionar "quick thoughts": textos curtos e pessoais, no estilo de um tweet, publicados no meu próprio site sobre qualquer assunto (não uso Twitter).
+
+Requisitos:
+- Página própria (`/pt/thoughts`, `/en/thoughts`) com todos os pensamentos, do mais recente para o mais antigo.
+- Na Home, lista dos pensamentos mais recentes, com link para a página completa.
+- Cada pensamento mostra data e hora em que foi escrito, no formato do idioma, e também o tempo relativo ("há 2 horas").
+- Texto curto, com limite de caracteres (ex.: 280).
+- Publicação rápida só por mim, sem conta de usuário e sem senha: na própria página há uma caixa de texto e um botão "Publicar" que só funcionam depois de eu confirmar com a passkey do meu Mac ou celular (Touch ID / Face ID). Visitantes não veem o formulário.
+- O pensamento publicado aparece no site em poucos minutos, sem eu abrir o GitHub.
+- Manter custo zero e páginas estáticas: o pensamento vira um arquivo versionado no Git, e o site é reconstruído.
+```
+
+Nota para o `/speckit-clarify` e o `/speckit-plan`:
+- **Fluxo recomendado:** formulário → passkey (WebAuthn) → Route Handler valida a assinatura com a chave pública guardada em variável de ambiente → dispara `repository_dispatch` → GitHub Action cria branch, arquivo e PR com auto-merge → CI → merge → deploy (~2–4 min). Não há push direto em `main` (princípio VIII). Sem banco, sem login; cabe no Hobby. A chave da passkey é cadastrada uma vez por aparelho. Proteções: desafio de uso único com expiração, rate limit e limite de tamanho.
+- **Atalho iOS/macOS (preferido para começar):** pede o texto e dispara o mesmo `repository_dispatch`, com token fino (só este repo). Pode ser a primeira entrega da Spec 006, antes do formulário com passkey.
+- **Descartado:** e-mail virando pensamento. Exige serviço de e-mail de entrada com webhook (pago ou mais uma conta) e é fácil falsificar o remetente.
+- **Tradução — decidido (2026-12-17): pensamentos são monolíngues.** Aparecem nas duas versões do site no idioma em que foram escritos, com `lang` correto no HTML para o navegador oferecer tradução. Exige emendar a constituição (princípio II, exceção de paridade para quick thoughts; MINOR) via `/speckit-constitution` ao iniciar a Spec 006.
+- **Hora:** gravar data/hora com fuso (ISO 8601); o tempo relativo é calculado no navegador para não exigir rebuild.

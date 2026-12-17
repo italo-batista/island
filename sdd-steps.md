@@ -26,7 +26,7 @@ Este arquivo tem duas partes:
 | Idioma padrão | **PT**, porque é o idioma original. A raiz `/` vai para `/pt`, ou para o idioma salvo se o visitante já escolheu um. Sem detecção por `Accept-Language`. |
 | Tema | **Dois estados: claro e escuro.** Na primeira visita segue o sistema operacional. Um botão alterna; a escolha fica salva. Sem flash ao carregar. |
 | Home | A Spec 001 entrega a Home sem lista de posts. A lista de posts recentes entra na Spec 002. |
-| Post sem tradução | No idioma que não tem o post: não aparece na listagem. A URL direta mostra a lista do blog com o aviso "available in Portuguese" e um link para a versão PT. |
+| Paridade PT/EN | **Todo conteúdo PT tem equivalente EN** (posts, CV, textos de UI). Se faltar o EN, **o build falha**. Não existe post só em PT, então não há página de fallback. Até a Spec 003, o EN é escrito à mão. |
 | Branching | Branches de feature → PR → `main`. A Vercel gera uma URL de preview por PR. `main` = produção. |
 | Versionamento | O arquivo `VERSION` (SemVer) e o `CHANGELOG.md` (Keep a Changelog) são atualizados a cada release. |
 | Comandos Spec Kit | Formato com hífen: `/speckit-specify` etc. |
@@ -34,13 +34,23 @@ Este arquivo tem duas partes:
 ### Tradução PT → EN (Spec 003)
 - **Fonte única:** escrever apenas em PT (posts `pt.mdx`, CV `cv/pt.json`, UI `messages/pt.json`).
 - **Nunca traduzir em runtime nem durante o build da Vercel.** Isso gastaria tokens a cada deploy e impediria editar o inglês à mão.
-- **Fluxo:** um script ou GitHub Action envia o PT a um LLM, que gera o EN e abre um PR.
-  - O frontmatter EN guarda `sourceHash` (hash do PT) e `translationStatus` (`auto` | `reviewed`).
-  - Arquivos `reviewed` só são reescritos se o PT mudar.
-- **Custo:** é a única parte do MVP que pode custar dinheiro (tokens do LLM). Para controlar:
-  - rodar sob demanda (`workflow_dispatch` ou `npm run translate`), não a cada push;
-  - usar o tier gratuito de algum provedor.
-- **Alternativa pronta:** Lingo.dev (CLI + GitHub Action).
+- **Tradutor: Claude, pela assinatura que já pago (Claude Code), não pela API.**
+  - A assinatura (Pro/Max) cobre o Claude Code, mas **não** cobre chamadas à API com `ANTHROPIC_API_KEY`, que são cobradas à parte. Por isso a tradução roda **dentro do Claude Code** (local, no Orca), e não num script que chama a API.
+  - O prompt de tradução fica **versionado no repositório** como skill do projeto: `.agents/skills/translate-pt-en/SKILL.md` (`.claude/skills` é symlink para `.agents/skills`). Ela é invocada com `/translate-pt-en`. Regras de tom, glossário e o que não traduzir ficam ali, revisáveis por PR.
+- **Divisão de trabalho: script determinístico + LLM só para o texto.**
+  - `npm run translate:status` (script, sem LLM): compara o hash de cada arquivo PT com o `sourceHash` do EN e lista o que falta: `missing`, `stale` (PT mudou) ou `ok`. Arquivo `reviewed` com hash igual nunca aparece como pendente.
+  - `/translate-pt-en` (Claude Code): lê a lista, traduz só os pendentes seguindo a skill, grava o EN com `translationStatus: "auto"` e roda `npm run translate:stamp` (script) para gravar o `sourceHash`. O hash é calculado pelo script, nunca pelo LLM.
+  - O frontmatter/metadados EN guardam `sourceHash` e `translationStatus` (`auto` | `reviewed`). Arquivos `reviewed` só são reescritos se o PT mudar.
+- **Na esteira de produção (fluxo normal de uma mudança de conteúdo):**
+  1. Branch de feature → escrever/editar o PT.
+  2. No Orca, rodar `/translate-pt-en` → o EN é gerado como `auto` na **mesma branch**.
+  3. Revisar o diff do EN; se estiver bom, trocar para `reviewed` (ou deixar `auto`, e o post mostra o aviso "Tradução automática").
+  4. Commit → PR → CI → preview da Vercel → merge em `main` (produção).
+  - Se faltar qualquer EN, **o build falha** (o loader de conteúdo valida o par PT/EN), localmente, no CI e na Vercel. O CI também roda `translate:status`, que falha com `missing` e **avisa** se houver EN `stale`. O CI nunca chama LLM.
+  - O build da Vercel só lê arquivos EN já commitados: nenhum token é gasto no deploy, e o site builda sem o Claude.
+- **Opcional, depois:** uma GitHub Action manual (`workflow_dispatch`) com `anthropics/claude-code-action`, autenticada pela assinatura via `CLAUDE_CODE_OAUTH_TOKEN` (gerado com `claude setup-token`, guardado em GitHub Secrets). Usa a mesma skill e abre um PR. Só vale se eu quiser traduzir sem abrir o Orca; para o PR disparar o CI, usar PAT ou GitHub App.
+- **Custo:** R$ 0 a mais. Consome o limite de uso da assinatura, não cobra tokens. Se a assinatura acabar, o EN pode ser escrito à mão; nada no build depende do Claude.
+- **Alternativas descartadas:** API paga da Anthropic (custo por token, separado da assinatura); Lingo.dev (outro serviço e outra conta).
 
 ### Currículo (CV): web + impressão + PDF
 - **Fonte única:** `content/cv/pt.json` e `en.json`.
@@ -51,7 +61,7 @@ Este arquivo tem duas partes:
 ### CI e testes — custo zero
 - **Playwright:** ferramenta open source da Microsoft, gratuita. Abre um navegador de verdade (Chromium) e simula um visitante: clica, troca idioma, verifica o que aparece. Já é usada para gerar o PDF, então não adiciona dependência nova.
 - **GitHub Actions:** minutos ilimitados em repositórios públicos (`italo-batista/island` é público). Custo: R$ 0.
-- **O CI roda:** lint, typecheck, build, smoke tests Playwright (idioma, tema, rotas, impressão) e a checagem do PDF do CV.
+- **O CI roda:** lint, typecheck, build, smoke tests Playwright (idioma, tema, rotas, impressão) e a checagem do PDF do CV. A partir da Spec 003, também `translate:status` (sem LLM).
 
 ---
 
@@ -117,7 +127,7 @@ Refinamento e execução:
 Usar Next.js App Router + TypeScript estrito + Tailwind CSS + next-intl.
 - Rotas em `src/app/[locale]/` (`pt`, `en`) com `generateStaticParams`; textos de UI em `messages/pt.json` e `messages/en.json`.
 - Tema com `next-themes` (ou script inline equivalente no `<head>`), atributo `class` para o modo escuro do Tailwind, padrão vindo do sistema, botão alternando apenas light/dark.
-- CV em `content/cv/pt.json` e `content/cv/en.json`, validados com Zod.
+- CV em `content/cv/pt.json` e `content/cv/en.json`, validados com Zod. O build falha se faltar o arquivo EN, ou se `messages/en.json` não tiver todas as chaves de `messages/pt.json` (paridade da constituição).
 - Script `scripts/generate-cv-pdf.ts` (Playwright) que abre a rota renderizada em modo print e salva `public/cv-pt.pdf` e `public/cv-en.pdf`, gravando o hash da fonte (ex.: `public/cv-pdf.hash.json`). Rodar localmente com `npm run cv:pdf`; o CI só verifica se o hash bate. Chromium nunca roda na Vercel.
 - `.github/workflows/ci.yml`: lint, typecheck, build, Playwright smoke tests e checagem do hash do PDF. Tudo gratuito (repo público).
 ```
@@ -152,13 +162,13 @@ Requisitos:
    - Rascunhos (`published: false`) não aparecem em produção.
    - Frontmatter preparado para a automação de tradução (`sourceHash`, `translationStatus: "source" | "auto" | "reviewed"`) e para o futuro player de áudio (`audioUrl` opcional). Frontmatter inválido faz o build falhar.
 2. Listagem (`/pt/blog`, `/en/blog`):
-   - Ordem cronológica decrescente, apenas posts publicados que existem no idioma ativo.
+   - Ordem cronológica decrescente, apenas posts publicados.
    - Cada item: título, data formatada no padrão do idioma, tempo estimado de leitura, resumo curto e tags opcionais.
 3. Página do post:
    - Tipografia otimizada para leitura longa; syntax highlighting que funciona nos temas claro e escuro; citações, listas, imagens otimizadas e âncoras nos subtítulos.
    - Metadados de SEO, OpenGraph/Twitter Cards e `hreflang` entre as versões PT e EN do mesmo post.
    - Aviso discreto quando `translationStatus === "auto"` ("Tradução automática").
-   - Post sem tradução no idioma ativo: acessar a URL (ou trocar de idioma num post) mostra a listagem do blog desse idioma com o aviso "Este post está disponível em [outro idioma]" e um link para a versão existente.
+   - Paridade obrigatória: todo post em PT tem a versão EN com o mesmo slug. Se faltar o EN, o build falha com uma mensagem que indica o slug. Trocar de idioma num post leva sempre ao mesmo post no outro idioma. Até a Spec 003, o EN é escrito à mão.
    - Área do player de áudio prevista no cabeçalho do post, mas sem renderizar UI vazia enquanto não houver `audioUrl`.
 4. Home:
    - Adicionar a lista dos posts mais recentes no idioma atual.
@@ -166,7 +176,8 @@ Requisitos:
    - Feeds RSS 2.0 válidos em `/pt/rss.xml` e `/en/rss.xml` (título, descrição, link canônico, data).
    - Autodiscovery no `<head>` (`<link rel="alternate" type="application/rss+xml">`) e link visível no rodapé ou no blog.
 6. Qualidade:
-   - Smoke tests para listagem, página de post, fallback sem tradução e feeds RSS.
+   - Smoke tests para listagem, página de post, troca de idioma num post e feeds RSS.
+   - Teste do loader: um post PT sem EN faz a validação falhar.
 ```
 
 Refinamento e execução:
@@ -177,7 +188,7 @@ Refinamento e execução:
 
 ```text
 /speckit-plan
-Arquivos `content/posts/<slug>/pt.mdx` e `en.mdx`. Loader próprio: `gray-matter` para o frontmatter + schema Zod (validação no build, incluindo `sourceHash`, `translationStatus` e `audioUrl` opcionais) + `next-mdx-remote/rsc` para renderizar. Não usar Contentlayer nem Velite. Tailwind Typography para o corpo do post. `rehype-pretty-code` (Shiki) com temas duplos claro/escuro, gerado estaticamente. Feeds RSS via Route Handlers estáticos (`export const dynamic = "force-static"`), servidos pela CDN sem custo de função.
+Arquivos `content/posts/<slug>/pt.mdx` e `en.mdx`. Loader próprio: `gray-matter` para o frontmatter + schema Zod (validação no build, incluindo `sourceHash`, `translationStatus` e `audioUrl` opcionais; o loader faz o build falhar se um `pt.mdx` não tiver o `en.mdx` correspondente) + `next-mdx-remote/rsc` para renderizar. Não usar Contentlayer nem Velite. Tailwind Typography para o corpo do post. `rehype-pretty-code` (Shiki) com temas duplos claro/escuro, gerado estaticamente. Feeds RSS via Route Handlers estáticos (`export const dynamic = "force-static"`), servidos pela CDN sem custo de função.
 ```
 
 ```text
@@ -213,13 +224,43 @@ Requisitos:
    - Arquivo EN com `translationStatus: "reviewed"` e `sourceHash` igual ao PT: não reescrever.
    - PT alterado depois da revisão: regerar como `auto`, num PR, para o diff ficar visível.
 4. Execução e custo:
-   - Rodar via script local (`npm run translate`) e via GitHub Action manual (`workflow_dispatch`), abrindo um PR com os arquivos traduzidos. Não rodar automaticamente a cada push, para controlar o custo de tokens.
-   - O provedor de LLM fica atrás de uma interface configurável; a chave de API fica apenas em GitHub Secrets ou em variável de ambiente local, nunca no repositório.
-   - O PR aberto pela Action precisa disparar o CI (usar token de GitHub App ou PAT; o `GITHUB_TOKEN` padrão não dispara outros workflows).
+   - A tradução é feita pelo Claude dentro do Claude Code, usando a assinatura que já tenho, sem chave de API paga. É disparada por um comando do projeto (`/translate-pt-en`) que usa um prompt de tradução versionado no repositório.
+   - Detecção de pendências e gravação de `sourceHash` são feitas por scripts determinísticos (`translate:status`, `translate:stamp`), nunca pelo LLM.
+   - A tradução roda sob demanda, na mesma branch de feature da mudança em PT, antes do PR. Nunca roda a cada push, no CI ou no build da Vercel.
+   - Todo arquivo PT precisa de um EN: se faltar, o build falha (regra já criada nas Specs 001 e 002). O CI também executa `translate:status`: falha com `missing` e avisa sobre traduções `stale`. O CI nunca chama um LLM.
+   - O site continua buildando e o EN continua editável à mão sem o Claude.
    - Atualizar o PDF EN do CV quando o `cv/en.json` mudar.
 ```
 
-Refinamento e execução: `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement`.
+Refinamento e execução:
+
+```text
+/speckit-clarify
+```
+
+```text
+/speckit-plan
+Tradução via Claude Code com a assinatura (Pro/Max), não via API.
+- Skill do projeto em `.agents/skills/translate-pt-en/SKILL.md` (exposta em `.claude/skills` pelo symlink), invocada como `/translate-pt-en`. Contém o prompt de tradução: tom natural, técnico e profissional; glossário de termos que ficam em inglês ou em português; regras de preservação (código, comandos, URLs, componentes MDX/JSX, chaves JSON); passo a passo: rodar `npm run translate:status`, traduzir só os pendentes, gravar EN com `translationStatus: "auto"`, rodar `npm run translate:stamp` e `npm run content:check`.
+- `scripts/translate-status.ts`: hash SHA-256 do PT normalizado (frontmatter traduzível + corpo; para JSON, conteúdo canônico), compara com `sourceHash` do EN e lista `missing` | `stale` | `ok`. Flag `--ci`: exit 1 se houver `missing`; warning para `stale`.
+- `scripts/translate-stamp.ts`: grava `sourceHash` nos EN recém-traduzidos. Para JSON (CV e UI), metadados num arquivo ao lado (ex.: `content/cv/en.meta.json`, `messages/en.meta.json`) para não poluir o schema.
+- Adicionar `translate:status --ci` ao `.github/workflows/ci.yml`.
+- Opcional, não no MVP: `.github/workflows/translate.yml` com `workflow_dispatch` + `anthropics/claude-code-action`, autenticado por `CLAUDE_CODE_OAUTH_TOKEN` (GitHub Secret), usando a mesma skill e abrindo PR com PAT/GitHub App para disparar o CI.
+```
+
+```text
+/speckit-tasks
+```
+
+```text
+/speckit-analyze
+```
+
+```text
+/speckit-implement
+```
+
+Uso no dia a dia, depois da Spec 003: editar PT → `/translate-pt-en` → revisar o EN (marcar `reviewed` se ok) → commit → PR → CI → preview → merge.
 
 ---
 

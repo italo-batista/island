@@ -11,7 +11,7 @@
     },
     "blog": {
       "title": "Blog — Ítalo Batista",
-      "description": "Writing by Ítalo Batista about data, engineering and ideas put into practice. Coming soon."
+      "description": "Writing by Ítalo Batista about data, engineering and ideas put into practice."
     },
     "root": {
       "title": "Ítalo Batista",
@@ -20,6 +20,9 @@
     "notFound": {
       "title": "Page not found — Ítalo Batista",
       "description": "The page you are looking for does not exist."
+    },
+    "post": {
+      "title": "{title} — Ítalo Batista"
     }
   },
   "nav": {
@@ -38,7 +41,9 @@
     "toLight": "Switch to light theme"
   },
   "home": {
-    "linksLabel": "Contact and profiles"
+    "linksLabel": "Contact and profiles",
+    "recent": "Recent posts",
+    "allPosts": "See all posts"
   },
   "about": {
     "heading": "About me",
@@ -47,7 +52,25 @@
   },
   "blog": {
     "heading": "Blog",
-    "comingSoon": "Coming soon. The first posts are being written."
+    "filters": {
+      "label": "Filter posts",
+      "tags": "Tags",
+      "year": "Year",
+      "anyYear": "All years",
+      "month": "Month",
+      "anyMonth": "All months",
+      "order": "Order",
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "clear": "Clear filters"
+    },
+    "results": {
+      "one": "{count} post",
+      "other": "{count} posts"
+    },
+    "empty": "No post matches the selected filters.",
+    "noPosts": "No posts published yet.",
+    "rss": "Subscribe via RSS"
   },
   "cv": {
     "summary": "Summary",
@@ -71,5 +94,15 @@
     "text": "Choose a language:",
     "pt": "Português (padrão)",
     "en": "English"
+  },
+  "post": {
+    "readingTime": "{minutes} min read",
+    "tags": "Tags",
+    "draft": "Draft",
+    "autoTranslation": "Automatic translation from Portuguese",
+    "anchor": "Link to section",
+    "navLabel": "More posts",
+    "previous": "Previous",
+    "next": "Next"
   }
 }

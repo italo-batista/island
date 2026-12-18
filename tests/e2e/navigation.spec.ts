@@ -12,11 +12,11 @@ test.describe("navigation, Home, Blog, 404 (FR-001, FR-006, FR-007, FR-013, FR-0
       await nav.locator(`a[href="/${locale}/about"]`).click();
       await expect(page).toHaveURL(new RegExp(`/${locale}/about$`));
       await page.locator(`header a[href="/${locale}/blog"]`).click();
-      await expect(page.getByTestId("coming-soon")).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Blog");
     });
   }
 
-  test("Home shows name, role, intro and contact links, no post list", async ({ page }) => {
+  test("Home shows name, role, intro and contact links", async ({ page }) => {
     await page.goto("/pt");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "Ítalo Héctor de Medeiros Batista",
@@ -25,7 +25,6 @@ test.describe("navigation, Home, Blog, 404 (FR-001, FR-006, FR-007, FR-013, FR-0
     const main = page.locator("main");
     await expect(main.locator('a[href="mailto:contato@italohmb.dev"]')).toBeVisible();
     await expect(main.locator('a[href*="linkedin.com/in/italo-batista"]')).toBeVisible();
-    await expect(main.locator("article")).toHaveCount(0);
   });
 
   for (const url of ["/fr/about", "/pt/unknown"]) {

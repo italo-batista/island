@@ -11,7 +11,7 @@
     },
     "blog": {
       "title": "Blog — Ítalo Batista",
-      "description": "Textos de Ítalo Batista sobre dados, engenharia e ideias postas em prática. Em breve."
+      "description": "Textos de Ítalo Batista sobre dados, engenharia e ideias postas em prática."
     },
     "root": {
       "title": "Ítalo Batista",
@@ -20,6 +20,9 @@
     "notFound": {
       "title": "Página não encontrada — Ítalo Batista",
       "description": "A página procurada não existe."
+    },
+    "post": {
+      "title": "{title} — Ítalo Batista"
     }
   },
   "nav": {
@@ -38,7 +41,9 @@
     "toLight": "Mudar para o tema claro"
   },
   "home": {
-    "linksLabel": "Contato e redes"
+    "linksLabel": "Contato e redes",
+    "recent": "Posts recentes",
+    "allPosts": "Ver todos os posts"
   },
   "about": {
     "heading": "Sobre mim",
@@ -47,7 +52,25 @@
   },
   "blog": {
     "heading": "Blog",
-    "comingSoon": "Em breve. Os primeiros textos estão sendo escritos."
+    "filters": {
+      "label": "Filtrar posts",
+      "tags": "Tags",
+      "year": "Ano",
+      "anyYear": "Todos os anos",
+      "month": "Mês",
+      "anyMonth": "Todos os meses",
+      "order": "Ordem",
+      "newest": "Mais novos primeiro",
+      "oldest": "Mais antigos primeiro",
+      "clear": "Limpar filtros"
+    },
+    "results": {
+      "one": "{count} post",
+      "other": "{count} posts"
+    },
+    "empty": "Nenhum post corresponde aos filtros escolhidos.",
+    "noPosts": "Ainda não há posts publicados.",
+    "rss": "Assinar via RSS"
   },
   "cv": {
     "summary": "Resumo",
@@ -71,5 +94,15 @@
     "text": "Escolha o idioma:",
     "pt": "Português (padrão)",
     "en": "English"
+  },
+  "post": {
+    "readingTime": "{minutes} min de leitura",
+    "tags": "Tags",
+    "draft": "Rascunho",
+    "autoTranslation": "Tradução automática",
+    "anchor": "Link para a seção",
+    "navLabel": "Mais posts",
+    "previous": "Anterior",
+    "next": "Próximo"
   }
 }

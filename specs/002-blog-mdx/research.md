@@ -35,12 +35,12 @@ Decisions for the Technical Context of [plan.md](plan.md). Versions were checked
 
 ## R3. Syntax highlighting in both themes
 
-- **Decision**: `rehype-pretty-code` 0.14 with Shiki 4, dual themes `github-light` / `github-dark`, run at build.
+- **Decision**: `rehype-pretty-code` 0.14 with Shiki 4, dual themes `github-light-high-contrast` / `github-dark`, run at build.
   CSS switches token colors with the existing theme selectors: `html.dark` uses `--shiki-dark`, and the
   `prefers-color-scheme: dark` fallback (no theme class yet) does the same.
 - **Rationale**: Highlighting happens on the server at build time (no client JS); dual themes emit both colors as
   CSS variables, so switching theme needs no re-render and causes no flash. Both themes are checked by axe in the
-  e2e suite; if a token fails AA contrast, the theme pair is swapped (e.g. `github-light-high-contrast`).
+  e2e suite. The first run showed `github-light` tokens below AA, so the light theme is the high-contrast variant.
 - **Alternatives considered**: client-side highlighters (JS cost, flash); Prism (no dual-theme output).
 
 ## R4. Long-form typography

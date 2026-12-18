@@ -2,6 +2,9 @@ import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3100;
 
+/** E2E runs against the fixture posts, never the real ones (research R11). */
+export const POSTS_DIR = "tests/fixtures/posts";
+
 export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
@@ -15,5 +18,6 @@ export default defineConfig({
     url: `http://localhost:${PORT}/pt`,
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,
+    env: { ...process.env, ISLAND_POSTS_DIR: POSTS_DIR } as Record<string, string>,
   },
 });

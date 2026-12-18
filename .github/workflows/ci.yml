@@ -37,6 +37,9 @@ jobs:
   build-and-e2e:
     name: build-and-e2e
     runs-on: ubuntu-latest
+    env:
+      # Build and test against the fixture posts, not the real ones (Spec 002 research R11).
+      ISLAND_POSTS_DIR: tests/fixtures/posts
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -63,6 +66,9 @@ jobs:
   lighthouse:
     name: lighthouse
     runs-on: ubuntu-latest
+    env:
+      # Build and test against the fixture posts, not the real ones (Spec 002 research R11).
+      ISLAND_POSTS_DIR: tests/fixtures/posts
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

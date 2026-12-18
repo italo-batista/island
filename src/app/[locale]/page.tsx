@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { RecentPosts } from "../../components/blog/RecentPosts.tsx";
 import { ContactLinks } from "../../components/site/ContactLinks.tsx";
 import { isLocale, type Locale } from "../../i18n/locales.ts";
+import { getPosts } from "../../lib/blog/load.ts";
 import { getProfile, getProfileShared } from "../../lib/content/load.ts";
 import { buildPageMetadata } from "../../lib/seo/metadata.ts";
 
@@ -38,6 +40,7 @@ export default async function HomePage({ params }: Props) {
       <div className="mt-8">
         <ContactLinks links={shared.links} label={t("home.linksLabel")} />
       </div>
+      <RecentPosts posts={getPosts(locale)} locale={locale} />
     </section>
   );
 }

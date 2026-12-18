@@ -1,14 +1,24 @@
 // Content validation used by `npm run content:check` and the build (contracts/content-schemas.md).
 import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { compileSync } from "@mdx-js/mdx";
+import remarkGfm from "remark-gfm";
 import type { z } from "zod";
+import { postsDir as defaultPostsDir } from "../blog/env.ts";
+import { sourceHash } from "../blog/source-hash.ts";
+import { listPostFolders, readPostSource, type PostSource } from "../blog/source.ts";
 import {
   AboutSchema,
   CvSchema,
+  KEBAB_RE,
   MessagesSchema,
+  PostFrontmatterEnSchema,
+  PostFrontmatterPtSchema,
   ProfileLocaleSchema,
   ProfileSharedSchema,
+  TagsSchema,
   type Cv,
+  type Tags,
 } from "./schemas.ts";
 
 const LOCALES = ["pt", "en"] as const;
@@ -32,7 +42,13 @@ const PHONE_RES = [
   /\(\d{2}\)\s*9?\d{4}[\s-]?\d{4}/,
 ];
 
-export type CheckOptions = { release?: boolean };
+export type CheckOptions = {
+  release?: boolean;
+  /** Posts folder relative to `root` (default: ISLAND_POSTS_DIR or content/posts). */
+  postsDir?: string;
+};
+
+export type CheckResult = { errors: string[]; warnings: string[] };
 
 function formatPath(path: PropertyKey[]): string {
   return path
@@ -83,7 +99,13 @@ function cvParity(errors: string[], pt: Cv, en: Cv) {
 
 /** Returns a list of human-readable errors; empty means valid. */
 export function checkContent(root: string, options: CheckOptions = {}): string[] {
+  return checkContentDetailed(root, options).errors;
+}
+
+/** Errors fail the check; warnings (stale translations) are only reported. */
+export function checkContentDetailed(root: string, options: CheckOptions = {}): CheckResult {
   const errors: string[] = [];
+  const warnings: string[] = [];
   const parsed = new Map<string, unknown>();
   const placeholderFiles: string[] = [];
 
@@ -169,5 +191,177 @@ export function checkContent(root: string, options: CheckOptions = {}): string[]
       `placeholder content must be replaced before release: ${placeholderFiles.join(", ")}`,
     );
   }
-  return errors;
+
+  const posts = checkPosts(root, options.postsDir ?? defaultPostsDir(), errors, warnings);
+  if (options.release && posts.published === 0) {
+    errors.push(`${posts.dir}: at least one published post is required before release`);
+  }
+  return { errors, warnings };
+}
+
+// ---- Blog posts and tags (Spec 002, contracts/content-schemas.md "Validation") ----
+
+function scanDenylist(errors: string[], file: string, raw: string) {
+  for (const match of raw.matchAll(EMAIL_RE)) {
+    if (!ALLOWED_EMAILS.includes(match[0].toLowerCase())) {
+      errors.push(`${file}: email address "${match[0]}" must not be published`);
+    }
+  }
+  if (PHONE_RES.some((re) => re.test(raw))) {
+    errors.push(`${file}: looks like a phone number; phone numbers must not be published`);
+  }
+}
+
+function readTags(root: string, file: string, errors: string[]): Tags | null {
+  const abs = join(root, file);
+  if (!existsSync(abs)) {
+    errors.push(`missing file ${file} (the central tag list is required when posts exist)`);
+    return null;
+  }
+  const raw = readFileSync(abs, "utf8");
+  const keys = [...raw.matchAll(/^ {2}"([^"]+)"\s*:/gm)].map((m) => m[1]);
+  for (const key of new Set(keys)) {
+    if (keys.filter((k) => k === key).length > 1) errors.push(`${file}: duplicate tag "${key}"`);
+  }
+  let data: unknown;
+  try {
+    data = JSON.parse(raw);
+  } catch (err) {
+    errors.push(`${file}: invalid JSON (${(err as Error).message})`);
+    return null;
+  }
+  const result = TagsSchema.safeParse(data);
+  if (!result.success) {
+    for (const issue of result.error.issues) {
+      errors.push(`${file}: ${formatPath(issue.path) || "(root)"}: ${issue.message}`);
+    }
+    return null;
+  }
+  return result.data;
+}
+
+const MD_IMAGE_RE = /!\[([^\]]*)\]\(\s*([^)\s]+)[^)]*\)/g;
+const JSX_IMG_RE = /<img\b([^>]*)>/g;
+
+function checkImages(root: string, source: PostSource, slug: string, errors: string[]) {
+  const images: { alt: string; src: string }[] = [];
+  for (const m of source.body.matchAll(MD_IMAGE_RE))
+    images.push({ alt: m[1] ?? "", src: m[2] ?? "" });
+  for (const m of source.body.matchAll(JSX_IMG_RE)) {
+    const attrs = m[1] ?? "";
+    images.push({
+      alt: /\balt="([^"]*)"/.exec(attrs)?.[1] ?? "",
+      src: /\bsrc="([^"]*)"/.exec(attrs)?.[1] ?? "",
+    });
+  }
+  for (const { alt, src } of images) {
+    if (!alt.trim()) errors.push(`${source.file}: image ${src || "(no src)"} needs alt text`);
+    if (!src.startsWith(`/blog/${slug}/`)) {
+      errors.push(
+        `${source.file}: image ${src} must be under /blog/${slug}/ (public/blog/${slug}/)`,
+      );
+    } else if (!existsSync(join(root, "public", src))) {
+      errors.push(`${source.file}: image file public${src} does not exist`);
+    }
+  }
+}
+
+function checkMdx(source: PostSource, errors: string[]) {
+  try {
+    compileSync(source.body, { remarkPlugins: [remarkGfm] });
+  } catch (err) {
+    const e = err as { message?: string; line?: number; column?: number; reason?: string };
+    // The body starts after the frontmatter; positions are relative to the body.
+    const where = e.line ? ` (body line ${e.line}, column ${e.column ?? 0})` : "";
+    errors.push(`${source.file}: MDX does not compile${where}: ${e.reason ?? e.message}`);
+  }
+}
+
+function sameSet(a: string[], b: string[]): boolean {
+  return a.length === b.length && a.every((x) => b.includes(x));
+}
+
+/** Validates every post folder; returns how many posts are published. */
+function checkPosts(
+  root: string,
+  dir: string,
+  errors: string[],
+  warnings: string[],
+): { dir: string; published: number } {
+  const folders = listPostFolders(root, dir);
+  if (folders.length === 0) return { dir, published: 0 };
+  const tagsPath = join(dirname(dir), "tags.json");
+  const tags = readTags(root, tagsPath, errors);
+  let published = 0;
+
+  for (const slug of folders) {
+    const where = `${dir}/${slug}`;
+    if (!KEBAB_RE.test(slug)) {
+      errors.push(`${where}: folder name must be a lowercase kebab-case slug`);
+      continue;
+    }
+    let pt: PostSource | null = null;
+    let en: PostSource | null = null;
+    try {
+      pt = readPostSource(root, dir, slug, "pt");
+      en = readPostSource(root, dir, slug, "en");
+    } catch (err) {
+      errors.push(`${where}: invalid frontmatter (${(err as Error).message})`);
+      continue;
+    }
+    if (!pt || !en) {
+      errors.push(`${where}: missing ${pt ? "en" : "pt"}.mdx (every post needs PT and EN)`);
+      continue;
+    }
+    for (const source of [pt, en]) {
+      scanDenylist(errors, source.file, readFileSync(join(root, source.file), "utf8"));
+      checkImages(root, source, slug, errors);
+      checkMdx(source, errors);
+    }
+
+    const ptResult = PostFrontmatterPtSchema.safeParse(pt.data);
+    const expectedHash =
+      typeof pt.data.title === "string" && typeof pt.data.summary === "string"
+        ? sourceHash({ title: pt.data.title, summary: pt.data.summary, body: pt.body })
+        : null;
+    if (
+      expectedHash &&
+      (typeof en.data.sourceHash !== "string" || !/^[a-f0-9]{64}$/.test(en.data.sourceHash))
+    ) {
+      errors.push(`${en.file}: sourceHash is missing or malformed; expected "${expectedHash}"`);
+    }
+    const enResult = PostFrontmatterEnSchema.safeParse(en.data);
+    for (const [file, result] of [
+      [pt.file, ptResult],
+      [en.file, enResult],
+    ] as const) {
+      if (!result.success) {
+        for (const issue of result.error.issues) {
+          if (file === en.file && issue.path[0] === "sourceHash") continue; // reported above
+          errors.push(`${file}: ${formatPath(issue.path) || "(root)"}: ${issue.message}`);
+        }
+      }
+    }
+    if (!ptResult.success || !enResult.success) continue;
+    const p = ptResult.data;
+    const e = enResult.data;
+
+    if (p.published !== e.published) {
+      errors.push(`${where}: "published" differs between PT and EN`);
+    }
+    if (p.date !== e.date) errors.push(`${where}: "date" differs between PT and EN`);
+    if (!sameSet(p.tags, e.tags)) errors.push(`${where}: "tags" differ between PT and EN`);
+    if (tags) {
+      for (const id of new Set([...p.tags, ...e.tags])) {
+        if (!tags[id]) errors.push(`${where}: unknown tag "${id}" (add it to ${tagsPath})`);
+      }
+    }
+    if (expectedHash && e.sourceHash !== expectedHash) {
+      warnings.push(
+        `${en.file}: translation may be stale (PT changed); new sourceHash "${expectedHash}"`,
+      );
+    }
+    if (p.published && p.published === e.published) published += 1;
+  }
+  return { dir, published };
 }

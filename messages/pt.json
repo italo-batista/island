@@ -1,0 +1,75 @@
+{
+  "meta": {
+    "siteName": "Ítalo Batista",
+    "home": {
+      "title": "Ítalo Batista — Engenheiro de Dados Sênior",
+      "description": "Site pessoal de Ítalo Batista, Engenheiro de Dados Sênior: apresentação, contato e currículo."
+    },
+    "about": {
+      "title": "Sobre e currículo — Ítalo Batista",
+      "description": "Quem é Ítalo Batista e seu currículo completo: experiência, formação, competências e idiomas."
+    },
+    "blog": {
+      "title": "Blog — Ítalo Batista",
+      "description": "Textos de Ítalo Batista sobre dados, engenharia e ideias postas em prática. Em breve."
+    },
+    "root": {
+      "title": "Ítalo Batista",
+      "description": "Escolha o idioma do site de Ítalo Batista."
+    },
+    "notFound": {
+      "title": "Página não encontrada — Ítalo Batista",
+      "description": "A página procurada não existe."
+    }
+  },
+  "nav": {
+    "label": "Navegação principal",
+    "skip": "Pular para o conteúdo",
+    "home": "Início",
+    "blog": "Blog",
+    "about": "Sobre e currículo"
+  },
+  "language": {
+    "label": "Idioma"
+  },
+  "theme": {
+    "toggle": "Alternar tema",
+    "toDark": "Mudar para o tema escuro",
+    "toLight": "Mudar para o tema claro"
+  },
+  "home": {
+    "linksLabel": "Contato e redes"
+  },
+  "about": {
+    "heading": "Sobre mim",
+    "cvHeading": "Currículo",
+    "download": "Baixar CV (PDF)"
+  },
+  "blog": {
+    "heading": "Blog",
+    "comingSoon": "Em breve. Os primeiros textos estão sendo escritos."
+  },
+  "cv": {
+    "summary": "Resumo",
+    "experience": "Experiência profissional",
+    "education": "Formação",
+    "skills": "Competências técnicas",
+    "languages": "Idiomas",
+    "present": "Atual",
+    "volunteer": "Voluntário",
+    "pdfTitle": "Ítalo Batista — Currículo"
+  },
+  "footer": {
+    "contactLabel": "Contato"
+  },
+  "notFound": {
+    "heading": "Página não encontrada",
+    "text": "O endereço acessado não existe ou mudou de lugar.",
+    "home": "Voltar para o início"
+  },
+  "root": {
+    "text": "Escolha o idioma:",
+    "pt": "Português (padrão)",
+    "en": "English"
+  }
+}

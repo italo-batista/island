@@ -1,0 +1,68 @@
+/* Print and PDF of About/CV (FR-016a, FR-018, FR-018a, FR-018b). */
+@page {
+  size: A4 portrait;
+  margin: 15mm;
+}
+
+@media print {
+  /* :root selectors outrank the screen tokens in globals.css, in every theme state. */
+  :root,
+  :root.dark,
+  :root:not(.light):not(.dark) {
+    --bg: #ffffff;
+    --fg: #000000;
+    --muted: #000000;
+    --border: #000000;
+    --accent: #000000;
+    color-scheme: light;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  [data-print="hide"] {
+    display: none !important;
+  }
+
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .cv {
+    font-size: 10pt;
+    line-height: 1.3;
+  }
+
+  .cv a {
+    color: #000000;
+    text-decoration: none;
+  }
+
+  /* Links print as their visible text and stay clickable in the PDF. */
+  .cv a[href]::after {
+    content: none;
+  }
+
+  .cv-section-heading {
+    break-after: avoid;
+  }
+
+  /* Keep "Role — Organization", the period and the first highlight together. */
+  .cv-entry-head {
+    break-inside: avoid;
+    break-after: avoid;
+  }
+
+  .cv-highlights > li:first-child {
+    break-before: avoid;
+  }
+
+  .cv-highlights > li,
+  .cv-line {
+    break-inside: avoid;
+  }
+}

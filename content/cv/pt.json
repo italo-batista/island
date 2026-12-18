@@ -1,0 +1,143 @@
+{
+  "summary": "Engenheiro de Dados Sênior com 7 anos de experiência na construção de plataformas de dados robustas para produção, pipelines escaláveis e sistemas de dados preparados para análises, utilizando Python, SQL, AWS, Airflow e Redshift. Experiência em modelagem e qualidade de dados, observabilidade, governança e otimização de custos, com histórico consistente na criação de recursos reutilizáveis para plataformas e na colaboração próxima com equipes de Analytics e Produto.",
+  "experience": [
+    {
+      "organization": "VTEX",
+      "role": "Engenheiro de Dados Sênior",
+      "start": "2020-02",
+      "end": "2026-02",
+      "highlights": [
+        {
+          "title": "Chargeback",
+          "period": "2025",
+          "text": "Projetei e liderei a implementação de um sistema de alocação de custos em toda a plataforma, permitindo a atribuição de custos de infraestrutura em mais de 80% do ecossistema da Data Platform. A solução combinou produtos de dados no Redshift, validações automatizadas de qualidade, dashboards no QuickSight e relatórios operacionais enviados pelo Slack. Também padronizei as estratégias de identificação de recursos de infraestrutura nos repositórios de Airflow e Infrastructure as Code (IaC), aprimorando a governança, a transparência de custos e a observabilidade operacional de diversas equipes de engenharia."
+        },
+        {
+          "title": "Pipelines de Dados e Modelos Analíticos",
+          "period": "2023–2024",
+          "text": "Projetei e implementei modelos de dados dimensionais preparados para análises, incluindo tabelas fato e dimensão. Essas soluções permitiram que as equipes de negócio acessassem conjuntos de dados confiáveis de forma autônoma, dando suporte à expansão das iniciativas de analytics."
+        },
+        {
+          "title": "Framework Self-Service de Dados",
+          "period": "2022",
+          "text": "Projetei e implementei um framework de modelagem de dados self-service utilizando Airflow e abstrações baseadas em SQL. A solução permitiu que profissionais sem conhecimento técnico definissem e implantassem modelos analíticos, atendendo a mais de 100 casos de uso e melhorando a eficiência no uso de recursos do data warehouse e a escalabilidade operacional."
+        },
+        {
+          "title": "Otimização do Data Warehouse",
+          "period": "2022",
+          "text": "Desenvolvi fluxos automatizados de manutenção e otimização do Redshift (orquestração de VACUUM/ANALYZE). As melhorias reduziram em 60% o tempo total médio de execução das consultas, além de aprimorarem a saúde do cluster e a confiabilidade do data warehouse."
+        },
+        {
+          "title": "Migração e Redução de Custos",
+          "period": "2022",
+          "text": "Liderei a migração de cargas analíticas de grande volume relacionadas ao modelo Sales Performance do OpenSearch para o Redshift. A iniciativa reduziu significativamente os custos operacionais mensais (mais de 70%) e ampliou a adoção dos dashboards, que passaram a ser utilizados em 80% das contas corporativas da VTEX."
+        },
+        {
+          "title": "Dashboard de Dados Near Real Time",
+          "period": "2021",
+          "text": "Modelei fluxos de dados de pedidos para aprimorar o acompanhamento de vendas em tempo real, solucionar gargalos e aumentar a precisão das informações. O trabalho recebeu reconhecimento em toda a empresa pelas melhorias no desempenho das consultas. Atuei em parceria com equipes de Produto, analistas e outras partes interessadas para definir requisitos de dados e entregar informações essenciais para o negócio."
+        },
+        {
+          "title": "Clickstream Analytics",
+          "period": "2020–2021",
+          "text": "Mantive a stack legada de análise de clickstream com Spark (Scala) e OpenSearch, além do sistema de observabilidade e alertas para monitorar a saúde das vendas."
+        },
+        {
+          "title": "Insights para a Black Friday",
+          "period": "2020",
+          "text": "Desenvolvi pipelines e dashboards para análise histórica dos dados da Black Friday, integrando dados em tempo real e em batch com AWS EMR, Spark, AWS Firehose e QuickSight, dando suporte ao planejamento estratégico da liderança."
+        },
+        {
+          "title": "Contribuições adicionais",
+          "text": "Melhorias de segurança (migração de segredos para o Portunus); implantação do Data Catalog interno, integrado à API do OpenMetadata, viabilizando governança e descoberta de dados; aprimoramento do uso de Git para controle de versão e fluxos de desenvolvimento colaborativo."
+        }
+      ]
+    },
+    {
+      "organization": "Solve For Good",
+      "role": "Analista de Dados",
+      "start": "2020-06",
+      "end": "2020-09",
+      "volunteer": true,
+      "highlights": [
+        {
+          "text": "Desenvolvi uma ferramenta de transparência algorítmica para o Condado de Cook (Chicago), projetando visualizações de explicabilidade para garantir a equidade nas decisões do modelo."
+        }
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bacharelado em Ciência da Computação",
+      "institution": "Universidade Federal de Campina Grande",
+      "kind": "degree",
+      "year": "2019",
+      "details": "CRA: 8,54/10,0"
+    },
+    {
+      "degree": "Certificação em Ciência de Dados",
+      "institution": "Correlation One",
+      "kind": "certification",
+      "year": "2020",
+      "details": "Concluída com honras (mar.–mai. 2020)"
+    }
+  ],
+  "skills": [
+    { "group": "Linguagens", "items": ["Python", "SQL", "Java"] },
+    {
+      "group": "Engenharia de Dados",
+      "items": [
+        "Pipelines de dados escaláveis",
+        "modelagem de dados",
+        "qualidade de dados",
+        "observabilidade",
+        "ETL/ELT",
+        "otimização de desempenho",
+        "Data Platform",
+        "Engenharia Analítica",
+        "governança de dados",
+        "analytics self-service"
+      ]
+    },
+    {
+      "group": "Cloud",
+      "items": [
+        "AWS (S3, Redshift, Lambda, CDK)",
+        "Infrastructure as Code (IaC)",
+        "infraestrutura em nuvem"
+      ]
+    },
+    {
+      "group": "Conceitos",
+      "items": [
+        "Sistemas distribuídos",
+        "sistemas escaláveis",
+        "arquitetura de sistemas (System Design)",
+        "confiabilidade",
+        "observabilidade",
+        "produtos de dados",
+        "plataformas de pesquisa"
+      ]
+    },
+    {
+      "group": "Outras ferramentas e tecnologias",
+      "items": [
+        "Git",
+        "fundamentos de CI/CD",
+        "ownership",
+        "Spark",
+        "Snowflake",
+        "dbt",
+        "Polars",
+        "DuckDB",
+        "Iceberg",
+        "Terraform"
+      ]
+    }
+  ],
+  "languages": [
+    { "language": "Português", "proficiency": "Nativo" },
+    { "language": "Inglês", "proficiency": "Profissional intermediário" },
+    { "language": "Espanhol", "proficiency": "Básico" }
+  ]
+}

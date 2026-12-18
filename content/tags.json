@@ -1,4 +1,6 @@
 {
-  "pessoal": { "pt": "Pessoal", "en": "Personal" },
-  "ilha": { "pt": "Ilha", "en": "Island" }
+  "motivacao": {
+    "pt": "Motivação",
+    "en": "Motivation"
+  }
 }

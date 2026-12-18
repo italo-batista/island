@@ -16,15 +16,17 @@ test.describe("navigation, Home, Blog, 404 (FR-001, FR-006, FR-007, FR-013, FR-0
     });
   }
 
-  test("Home shows name, role, intro and contact links", async ({ page }) => {
+  test("Home shows name, role and intro; contact links only in the footer", async ({ page }) => {
     await page.goto("/pt");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "Ítalo Héctor de Medeiros Batista",
     );
     await expect(page.getByText("Engenheiro de Dados Sênior").first()).toBeVisible();
     const main = page.locator("main");
-    await expect(main.locator('a[href="mailto:contato@italohmb.dev"]')).toBeVisible();
-    await expect(main.locator('a[href*="linkedin.com/in/italo-batista"]')).toBeVisible();
+    await expect(main.locator('a[href^="mailto:"]')).toHaveCount(0);
+    const footer = page.locator("footer");
+    await expect(footer.locator('a[href="mailto:contato@italohmb.dev"]')).toBeVisible();
+    await expect(footer.locator('a[href*="linkedin.com/in/italo-batista"]')).toBeVisible();
   });
 
   for (const url of ["/fr/about", "/pt/unknown"]) {

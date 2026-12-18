@@ -1,0 +1,15 @@
+node_modules/
+.next/
+coverage/
+test-results/
+playwright-report/
+.lighthouseci/
+package-lock.json
+public/
+specs/
+.specify/
+.agents/
+.claude/
+notes/
+sdd-steps.md
+skills-lock.json

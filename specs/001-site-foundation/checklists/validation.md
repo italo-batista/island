@@ -1,9 +1,9 @@
-# Validation Requirements Checklist: Site Foundation
+# Validation Requirements Quality Checklist: Site Foundation
 
-**Purpose**: Check that the requirements behind the owner's validation list (theme without
-flash, theme from OS and persisted, root redirect, language switch, hreflang/x-default, print
-layout, fresh PDFs, green CI) are complete, clear, consistent and measurable before
-implementation.
+**Purpose**: Check that the requirements behind the owner's validation list are complete, clear,
+consistent and measurable: no theme flash, initial theme and persisted toggle, root redirect,
+language switch to the equivalent page, hreflang and x-default, print layout, fresh PDFs, and
+green CI.
 **Created**: 2026-12-17
 **Feature**: [spec.md](../spec.md)
 
@@ -11,63 +11,61 @@ implementation.
 **Review Ownership**: This checklist is a reviewer-owned requirements-quality review artifact. Mark an item `[x]` only when the reviewer determines the requirements-quality criterion is satisfied.
 **Marker Semantics**: `[x]` means the criterion has been reviewed and satisfied for requirements quality. It does not mean implementation work is complete.
 
-## Theme: no flash, OS default, persistence
+## Theme: no flash, initial state, persistence
 
-- [x] CHK001 Is "no visible flash" defined with an objective, observable criterion (e.g. theme state at first paint) rather than a visual impression? [Measurability, Spec §FR-011, §SC-003]
-- [x] CHK002 Do the requirements state which theme wins when a saved choice and the OS preference differ, for every page including `/` and the 404 page? [Completeness, Spec §FR-009, §FR-010]
-- [x] CHK003 Is the behavior when the OS theme changes while the site is open stated as a firm rule instead of "may follow"? [Ambiguity, Spec §Edge Cases]
-- [x] CHK004 Is there a defined way for a visitor to return to "follow the OS" after saving a choice, or is its absence an explicit decision? [Gap, Spec §FR-008]
-- [x] CHK005 Are theme requirements defined for the static `/` page and the 404 page, which sit outside the locale pages? [Coverage, Gap]
-- [x] CHK006 Is the expected theme behavior specified when browser storage is blocked (follow OS on every load, toggle works only for the current view)? [Edge Case, Spec §Edge Cases]
-- [x] CHK007 Are contrast requirements (WCAG AA) stated for both themes explicitly, not only as a site-wide target? [Clarity, Spec §SC-004]
+- [x] CHK001 Is "no visible flash" defined by an objective rule that a test can check, rather than by visual judgment? [Measurability, Spec §FR-011, §SC-003]
+- [x] CHK002 Does the no-flash rule state which navigations it covers: first load, reload, full navigation between pages, and the language switch? [Coverage, Spec §FR-011, §FR-003]
+- [x] CHK003 Is the priority between saved choice and OS preference stated once, without contradiction between FR-008, FR-009, FR-010 and the live-OS-change edge case? [Consistency, Spec §FR-008–FR-010, Edge Cases]
+- [x] CHK004 Is it specified whether the theme change on toggle is instant or animated, and whether transitions are suppressed while the theme changes? [Gap, Spec §FR-010]
+- [x] CHK005 Is it specified that the theme button's accessible name updates after each toggle to state the next action? [Clarity, Spec §FR-012]
+- [x] CHK006 Are theme requirements for `/` and the 404 page consistent with the requirement that `/` shows no content before the redirect? [Consistency, Spec §FR-008, §FR-005a]
+- [x] CHK007 Is the storage-blocked behavior defined for both theme and language with the same rules (works for the current view, nothing remembered)? [Consistency, Edge Cases]
 
-## Root `/` redirect
+## Root redirect
 
-- [x] CHK008 Is "redirects before showing any content" measurable (what may and may not be painted on `/`)? [Measurability, Spec §FR-005a]
-- [x] CHK009 Is it specified when the saved language is written: only on an explicit selector choice, or also on visiting a `/en/...` URL? [Gap, Spec §FR-004; research.md R4]
-- [x] CHK010 Is the meaning of an "invalid" saved value defined (unknown code, empty, unreadable storage)? [Clarity, Spec §FR-005]
-- [x] CHK011 Are indexing requirements for `/` (noindex, canonical to `/pt`) part of the spec, or only in the routes contract? [Consistency, contracts/routes.md]
-- [x] CHK012 Is the no-JavaScript content of `/` specified enough to be checked (which links, which is marked default, language of the text)? [Clarity, Spec §FR-005a]
+- [x] CHK008 Is "before showing any content" defined measurably (e.g. none of the page's text is visible before navigation starts)? [Measurability, Spec §FR-005a]
+- [x] CHK009 Is the history behavior of the redirect specified, i.e. whether the back button returns to `/` or skips it? [Gap, Spec §FR-005]
+- [x] CHK010 Is it specified whether query strings or anchors on `/` (e.g. campaign parameters) are kept when redirecting? [Gap, Spec §FR-005]
+- [x] CHK011 Is "invalid saved value" defined exhaustively (unknown code, empty, unreadable storage), and does it match across FR-005 and Edge Cases? [Clarity, Spec §FR-005, Edge Cases]
+- [x] CHK012 Is the exact no-JavaScript content of `/` specified (language, text, link labels, default marker)? [Completeness, Spec §FR-005a]
 
 ## Language switch
 
-- [x] CHK013 Is "equivalent page" defined for every route, including the 404 page and the Blog "coming soon" page? [Coverage, Spec §FR-003]
-- [x] CHK014 Is it specified whether query strings and `#anchors` are kept when switching language? [Gap, Spec §FR-003]
-- [x] CHK015 Is the decision to keep identical paths in both languages (`/pt/about`, `/en/about`, no translated slugs) recorded as a requirement or assumption? [Assumption, research.md R4]
-- [x] CHK016 Are accessibility requirements for the language selector defined (accessible name, active state, keyboard use, `lang` on the option labels)? [Completeness, Spec §FR-003]
+- [x] CHK013 Is "equivalent page" defined for every route in this feature, including Blog "coming soon" and 404? [Coverage, Spec §FR-003]
+- [x] CHK014 Is it explicit that the selector saves the choice at the moment of switching, and that direct URL visits never change it? [Clarity, Spec §FR-004]
+- [x] CHK015 Is it specified where focus lands and what is announced to assistive technology after switching language? [Gap, Spec §FR-003a]
+- [x] CHK016 Is it documented that same slugs in both languages are a deliberate choice for this feature, so future translated slugs are a scope change? [Assumption, Spec §FR-002]
 
-## hreflang and x-default
+## hreflang, canonical and x-default
 
-- [x] CHK017 Are the language codes used in `hreflang` and `<html lang>` (`pt-BR`/`en` vs `pt`/`en`) specified in the spec and consistent with the routes contract? [Consistency, Spec §FR-023, contracts/routes.md]
-- [x] CHK018 Is it stated which pages carry alternates and which do not (`/`, 404, PDFs)? [Coverage, Spec §FR-023]
-- [x] CHK019 Is it specified whether the Blog "coming soon" page is indexed or not? [Gap, Spec §FR-006]
-- [x] CHK020 Is the canonical URL rule for preview deployments defined (preview URL vs production domain) and consistent with FR-024a? [Consistency, Spec §FR-024a]
-- [x] CHK021 Is the trailing-slash form of URLs specified so canonical and hreflang values are unambiguous? [Clarity, Gap]
+- [x] CHK017 Is the list of indexed pages that carry alternates closed and explicit, and are `/`, 404 and PDFs explicitly excluded? [Completeness, Spec §FR-023]
+- [x] CHK018 Are the `hreflang` codes (`pt-BR`, `en`) consistent with the `<html lang>` values and the Locale entity? [Consistency, Spec §FR-023, Key Entities]
+- [x] CHK019 Is it specified that each page's alternates include a self-reference and use absolute URLs from the single site-URL setting? [Clarity, Spec §FR-023, §FR-024a]
+- [x] CHK020 Is the canonical/alternate behavior on preview deployments defined so that previews never compete with production in search results? [Coverage, Spec §FR-024a]
+- [x] CHK021 Is a sitemap intentionally out of scope, or a missing requirement? [Gap]
 
 ## Print layout
 
-- [x] CHK022 Do the print requirements state that the "About me" section is hidden, matching FR-016 (PDF holds the CV only) and research.md R9 (print = PDF)? [Consistency, Spec §FR-016, §FR-018]
-- [x] CHK023 Is "sensible page breaks" quantified (e.g. no break inside an entry header; header kept with its first highlight)? [Ambiguity, Spec §FR-018]
-- [x] CHK024 Is the paper size and margins specified in the spec (A4 appears only in research)? [Gap, research.md R9]
-- [x] CHK025 Is it specified how links print (visible URL for email and LinkedIn, or link text only)? [Gap, Spec §FR-016]
-- [x] CHK026 Are print requirements defined for pages other than About/CV, or explicitly out of scope? [Coverage, Gap]
+- [x] CHK022 Is the printed CV layout described in enough detail to judge conformance without seeing the owner's original PDF? [Measurability, Spec §FR-016a]
+- [x] CHK023 Is the format of an education line specified (order of degree, institution, year and details such as GPA or honors)? [Clarity, Spec §FR-016a]
+- [x] CHK024 Are localized date formats specified for both languages, including month abbreviations and the open-ended "current" case? [Completeness, Spec §FR-016a]
+- [x] CHK025 Are page-break rules testable, and is the expected page count or a maximum stated for the current CV? [Measurability, Spec §FR-018b]
+- [x] CHK026 Is it specified that printing from the EN page produces the EN document, with headings and labels localized? [Coverage, Spec §FR-016a, §FR-018]
 
-## PDFs present and fresh
+## PDFs: presence and freshness
 
-- [x] CHK027 Is the "CV source" used by the freshness check defined in the spec, including layout inputs (CV components, print styles) and not only CV data? [Consistency, Spec §FR-027, data-model.md CV PDF record]
-- [x] CHK028 Is "identical to the page" defined for the PDF (same content and order, not pixel identity)? [Clarity, Spec §FR-016]
-- [x] CHK029 Are the download file names, and whether the link opens or downloads the file, specified? [Gap, Spec §FR-017]
-- [x] CHK030 Is the site URL embedded in the PDFs defined (always the production domain, even when generated locally)? [Clarity, Spec §FR-024a]
-- [x] CHK031 Are accessibility requirements for the PDFs (selectable text, document language, title metadata) defined or explicitly excluded? [Gap, Non-Functional]
-- [x] CHK032 Is the failure message of the freshness check specified (names the locale and the action to fix it)? [Clarity, Spec §FR-027, US3 scenario 4]
+- [x] CHK027 Are the freshness check's inputs listed completely and consistently between the spec, data-model.md and the PDF requirements? [Consistency, Spec §FR-027]
+- [x] CHK028 Is "page and PDF show the same CV content" defined objectively (identical text and order) so it can be checked automatically? [Measurability, Spec §FR-016]
+- [x] CHK029 Is the responsibility and moment for regenerating PDFs (who, which command, before which step) documented, including the failure message content? [Completeness, Spec §FR-027, Assumptions]
+- [x] CHK030 Are PDF metadata requirements (title, language, selectable text, clickable links) complete for both languages? [Completeness, Spec §FR-019a, §FR-018]
 
 ## CI green
 
-- [x] CHK033 Is "CI green" defined as an explicit list of required checks, consistent across FR-025, FR-026a, the static-only check and the content gate? [Consistency, Spec §FR-025, §FR-026a, contracts/scripts.md]
-- [x] CHK034 Is the Vercel preview build part of the required checks, as Principle VIII ("each PR has a preview") implies? [Gap, Constitution §VIII]
-- [x] CHK035 Is the handling of Lighthouse score variance in CI defined (runs, aggregation, what happens on a near-threshold failure)? [Clarity, Spec §FR-026a]
-- [x] CHK036 Does FR-026 list every behavior in this checklist as a required smoke test (no-flash, storage blocked, no-JS `/`, 404, hreflang, PDF links)? [Coverage, Spec §FR-026]
-- [x] CHK037 Is the requirement that every public page is prerendered (no runtime code) stated in the spec as a checkable rule, not only in the plan? [Traceability, Spec §SC-008, research.md R2]
+- [x] CHK031 Is "CI green" defined as a closed list of required checks, and does that list match the CI jobs in contracts/scripts.md? [Consistency, Spec §FR-025]
+- [x] CHK032 Is the set of "main pages" audited by Lighthouse named explicitly in the spec, and is the device profile (mobile or desktop) specified? [Clarity, Spec §FR-026a]
+- [x] CHK033 Is the scope of WCAG AA consistent between SC-004 ("every public page") and the automated scans in FR-026 (main pages), including `/` and 404? [Conflict, Spec §SC-004, §FR-026]
+- [x] CHK034 Is the expected response defined when checks fail after a merge to main (push trigger), e.g. revert or hotfix PR? [Gap, Recovery, Spec §FR-025]
+- [x] CHK035 Is the "re-run once on near-threshold failure" rule for Lighthouse quantified (what counts as near-threshold)? [Ambiguity, Spec §FR-026a]
 
 ## Notes
 
@@ -75,5 +73,5 @@ implementation.
 - Leave items unchecked when they still require clarification, correction, or reviewer evaluation
 - `/speckit-implement` reads checklist checkbox state as a gate and must not modify markers
 - `checklists/requirements.md` has a separate built-in lifecycle maintained by `/speckit-specify` and `/speckit-clarify`
-- Scope: only the eight areas in the owner's validation list; Home content, CV data import and
-  SEO titles/descriptions are out of this checklist
+- Add comments or findings inline
+- Items are numbered sequentially for easy reference

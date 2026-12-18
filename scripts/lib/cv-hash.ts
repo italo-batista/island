@@ -63,7 +63,9 @@ export function checkCvPdfs(root: string): string[] {
     if (!existsSync(join(root, pdfPath(locale)))) {
       problems.push(`${locale.toUpperCase()}: ${pdfPath(locale)} is missing`);
     } else if (recorded[locale] !== current[locale]) {
-      problems.push(`${locale.toUpperCase()}: ${pdfPath(locale)} is out of date with its CV inputs`);
+      problems.push(
+        `${locale.toUpperCase()}: ${pdfPath(locale)} is out of date with its CV inputs`,
+      );
     }
   }
   return problems;

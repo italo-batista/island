@@ -27,7 +27,10 @@ export const CONTENT_FILES: (FileSpec | SharedSpec)[] = [
 /** Only this address may be published (FR-022). */
 export const ALLOWED_EMAILS = ["contato@italohmb.dev"];
 const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
-const PHONE_RES = [/\+\d{1,3}\s*\(?\d{2,3}\)?\s*\d{4,5}[\s-]?\d{4}/, /\(\d{2}\)\s*9?\d{4}[\s-]?\d{4}/];
+const PHONE_RES = [
+  /\+\d{1,3}\s*\(?\d{2,3}\)?\s*\d{4,5}[\s-]?\d{4}/,
+  /\(\d{2}\)\s*9?\d{4}[\s-]?\d{4}/,
+];
 
 export type CheckOptions = { release?: boolean };
 
@@ -50,7 +53,10 @@ function flattenKeys(obj: unknown, prefix = ""): Map<string, string> {
 }
 
 function placeholders(message: string): string {
-  return [...message.matchAll(/\{(\w+)/g)].map((m) => m[1]).sort().join(",");
+  return [...message.matchAll(/\{(\w+)/g)]
+    .map((m) => m[1])
+    .sort()
+    .join(",");
 }
 
 function compareCount(errors: string[], label: string, en: number, pt: number) {
@@ -62,7 +68,12 @@ function cvParity(errors: string[], pt: Cv, en: Cv) {
   pt.experience.forEach((exp, i) => {
     const other = en.experience[i];
     if (other) {
-      compareCount(errors, `experience[${i}].highlights`, other.highlights.length, exp.highlights.length);
+      compareCount(
+        errors,
+        `experience[${i}].highlights`,
+        other.highlights.length,
+        exp.highlights.length,
+      );
     }
   });
   compareCount(errors, "education", en.education.length, pt.education.length);
@@ -106,7 +117,8 @@ export function checkContent(root: string, options: CheckOptions = {}): string[]
     }
     parsed.set(rel, result.data);
     const value = result.data as { placeholder?: boolean };
-    if (value && typeof value === "object" && value.placeholder === true) placeholderFiles.push(rel);
+    if (value && typeof value === "object" && value.placeholder === true)
+      placeholderFiles.push(rel);
   };
 
   for (const spec of CONTENT_FILES) {
@@ -153,7 +165,9 @@ export function checkContent(root: string, options: CheckOptions = {}): string[]
   if (ptCv && enCv) cvParity(errors, ptCv, enCv);
 
   if (options.release && placeholderFiles.length > 0) {
-    errors.push(`placeholder content must be replaced before release: ${placeholderFiles.join(", ")}`);
+    errors.push(
+      `placeholder content must be replaced before release: ${placeholderFiles.join(", ")}`,
+    );
   }
   return errors;
 }

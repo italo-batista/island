@@ -12,7 +12,13 @@ type Input = {
 };
 
 /** Canonical + hreflang alternates with x-default → PT (FR-023, FR-024, FR-024a). */
-export function buildPageMetadata({ locale, path, title, description, siteUrl = SITE_URL }: Input): Metadata {
+export function buildPageMetadata({
+  locale,
+  path,
+  title,
+  description,
+  siteUrl = SITE_URL,
+}: Input): Metadata {
   const url = (l: Locale) => `${siteUrl}/${l}${path}`;
   return {
     metadataBase: new URL(siteUrl),
@@ -22,6 +28,12 @@ export function buildPageMetadata({ locale, path, title, description, siteUrl = 
       canonical: url(locale),
       languages: { [htmlLang.pt]: url("pt"), [htmlLang.en]: url("en"), "x-default": url("pt") },
     },
-    openGraph: { title, description, url: url(locale), locale: htmlLang[locale].replace("-", "_"), type: "website" },
+    openGraph: {
+      title,
+      description,
+      url: url(locale),
+      locale: htmlLang[locale].replace("-", "_"),
+      type: "website",
+    },
   };
 }

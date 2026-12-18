@@ -8,7 +8,7 @@ each feature has its spec, plan and tasks under [`specs/`](specs/).
 
 ## Requirements
 
-- Node.js 24 LTS (`nvm use`) and npm
+- Node.js 26 LTS (`nvm use`) and npm
 - Chromium for Playwright, only for tests and PDF generation: `npx playwright install chromium`
 
 ## Commands

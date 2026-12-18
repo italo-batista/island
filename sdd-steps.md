@@ -162,21 +162,28 @@ Requisitos:
    - Rascunhos (`published: false`) não aparecem em produção.
    - Frontmatter preparado para a automação de tradução (`sourceHash`, `translationStatus: "source" | "auto" | "reviewed"`) e para o futuro player de áudio (`audioUrl` opcional). Frontmatter inválido faz o build falhar.
 2. Listagem (`/pt/blog`, `/en/blog`):
-   - Ordem cronológica decrescente, apenas posts publicados.
-   - Cada item: título, data formatada no padrão do idioma, tempo estimado de leitura, resumo curto e tags opcionais.
+   - A própria página do blog tem o formato de arquivo (inspirado no Blog Archive do hereismari.github.io): posts publicados agrupados por ano e mês, com contagem por grupo, em linhas compactas, simples e limpas. Por padrão, do mais novo para o mais antigo.
+   - Cada item é um preview curto: título, data formatada no padrão do idioma, tempo estimado de leitura, tags e resumo de uma linha. O item inteiro é clicável e abre a página do post.
+   - Filtros: por tag (uma ou mais) e por data (ano, e mês dentro do ano). Ordenação alternável: mais novos primeiro ou mais antigos primeiro (inverte também a ordem dos grupos). Os grupos e contagens refletem os filtros ativos.
+   - Filtros e ordenação ficam na URL (ex.: `?tag=dados&ano=2026&ordem=antigos`), para o link ser compartilhável e o botão voltar funcionar. Sem JavaScript, a lista completa aparece na ordem padrão.
+   - Estado vazio claro quando nenhum post bate com os filtros, com ação para limpar os filtros.
+   - Tudo estático: a filtragem roda no navegador sobre um índice gerado no build, sem função na Vercel.
 3. Página do post:
    - Tipografia otimizada para leitura longa; syntax highlighting que funciona nos temas claro e escuro; citações, listas, imagens otimizadas e âncoras nos subtítulos.
    - Metadados de SEO, OpenGraph/Twitter Cards e `hreflang` entre as versões PT e EN do mesmo post.
    - Aviso discreto quando `translationStatus === "auto"` ("Tradução automática").
    - Paridade obrigatória: todo post em PT tem a versão EN com o mesmo slug. Se faltar o EN, o build falha com uma mensagem que indica o slug. Trocar de idioma num post leva sempre ao mesmo post no outro idioma. Até a Spec 003, o EN é escrito à mão.
+   - Navegação no rodapé do post para o post anterior e o próximo (inspirada no "Next" do design-principles.info), sempre no mesmo idioma.
    - Área do player de áudio prevista no cabeçalho do post, mas sem renderizar UI vazia enquanto não houver `audioUrl`.
 4. Home:
    - Adicionar a lista dos posts mais recentes no idioma atual.
 5. Feeds RSS:
    - Feeds RSS 2.0 válidos em `/pt/rss.xml` e `/en/rss.xml` (título, descrição, link canônico, data).
    - Autodiscovery no `<head>` (`<link rel="alternate" type="application/rss+xml">`) e link visível no rodapé ou no blog.
-6. Qualidade:
-   - Smoke tests para listagem, página de post, troca de idioma num post e feeds RSS.
+6. Métricas de acesso:
+   - Vercel Web Analytics (gratuito no Hobby, sem cookies) contando page views em todas as páginas, sem afetar Lighthouse ≥ 95 nem exigir banner de consentimento.
+7. Qualidade:
+   - Smoke tests para listagem agrupada por ano/mês, navegação anterior/próximo, filtros (tag, data), ordenação, estado vazio, clique no preview, página de post, troca de idioma num post e feeds RSS.
    - Teste do loader: um post PT sem EN faz a validação falhar.
 ```
 
@@ -188,7 +195,7 @@ Refinamento e execução:
 
 ```text
 /speckit-plan
-Arquivos `content/posts/<slug>/pt.mdx` e `en.mdx`. Loader próprio: `gray-matter` para o frontmatter + schema Zod (validação no build, incluindo `sourceHash`, `translationStatus` e `audioUrl` opcionais; o loader faz o build falhar se um `pt.mdx` não tiver o `en.mdx` correspondente) + `next-mdx-remote/rsc` para renderizar. Não usar Contentlayer nem Velite. Tailwind Typography para o corpo do post. `rehype-pretty-code` (Shiki) com temas duplos claro/escuro, gerado estaticamente. Feeds RSS via Route Handlers estáticos (`export const dynamic = "force-static"`), servidos pela CDN sem custo de função.
+Arquivos `content/posts/<slug>/pt.mdx` e `en.mdx`. Listagem renderizada no servidor com todos os posts; um componente cliente pequeno lê `searchParams` no navegador e filtra/ordena (sem `dynamic` no servidor, a página continua estática). Loader próprio: `gray-matter` para o frontmatter + schema Zod (validação no build, incluindo `sourceHash`, `translationStatus` e `audioUrl` opcionais; o loader faz o build falhar se um `pt.mdx` não tiver o `en.mdx` correspondente) + `next-mdx-remote/rsc` para renderizar. Não usar Contentlayer nem Velite. Tailwind Typography para o corpo do post. `rehype-pretty-code` (Shiki) com temas duplos claro/escuro, gerado estaticamente. Analytics via `@vercel/analytics` (`<Analytics />` de `@vercel/analytics/next` no layout raiz; ativar Web Analytics no painel da Vercel). Feeds RSS via Route Handlers estáticos (`export const dynamic = "force-static"`), servidos pela CDN sem custo de função.
 ```
 
 ```text
@@ -202,6 +209,46 @@ Arquivos `content/posts/<slug>/pt.mdx` e `en.mdx`. Loader próprio: `gray-matter
 ```text
 /speckit-implement
 ```
+
+---
+
+### Passo 3b: Spec 007 — Refinamento visual e avatar
+
+Rodar depois da Spec 002, para o refinamento cobrir também a listagem e a página de post. O número do diretório que o Spec Kit cria segue a ordem de execução (provavelmente `003-...`), não o rótulo "007".
+
+```text
+/speckit-specify
+Refinar a identidade visual do site para ficar mais próxima das quatro referências, que seguem o mesmo estilo minimalista, adicionar meu avatar no Sobre e criar a página de Projetos.
+
+O que seguir de cada referência:
+- Candeia.blog (referência principal de visual): as cores, as fontes e a diagramação.
+- Portfolio Blog Starter da Vercel: coluna estreita, tipografia limpa, quase sem cor.
+- design-principles.info: o fluxo de leitura com "próximo artigo" no rodapé (já na Spec 002) e o player de áudio (referência para a Spec 005).
+- hereismari.github.io: a estrutura geral, a aba Blog Archive (formato da página do blog, já na Spec 002) e a aba Coding (vira a página Projetos abaixo). Não seguir a escrita da Home nem da página de resumo dela.
+
+Requisitos:
+1. Avatar:
+   - Foto minha no topo da seção Sobre (`/pt/about`, `/en/about`), circular, com texto alternativo nos dois idiomas.
+   - Imagem otimizada (tamanhos responsivos, formato moderno, sem deslocamento de layout) e servida estaticamente.
+   - O avatar não aparece na impressão nem no PDF do CV (decidido: o CV continua só texto).
+   - Foto já no repositório: `src/assets/avatar.jpg` (recorte quadrado 1200×1200, sem metadados EXIF).
+2. Sistema visual:
+   - Tokens únicos de cor, tipografia e espaçamento para os temas claro e escuro, com contraste WCAG AA.
+   - Uma família tipográfica para texto e uma monoespaçada para metadados e código; carregadas sem flash e sem custo.
+   - Cabeçalho com wordmark e navegação curta; seletores de idioma e tema discretos; rodapé com contato e links.
+   - Coluna de leitura estreita e consistente em Home, Blog, post e Sobre; hierarquia clara de títulos.
+   - Micro-interações sutis (hover, foco visível, transição de tema) que respeitam `prefers-reduced-motion`.
+3. Página Projetos (`/pt/projects`, `/en/projects`), inspirada na aba Coding do hereismari.github.io:
+   - Lista dos meus projetos e repositórios do GitHub: nome, descrição curta (PT e EN), linguagens/tecnologias, link para o repositório e, se houver, link para demo.
+   - Conteúdo versionado e validado no build (mesma regra de paridade PT/EN); sem chamar a API do GitHub em tempo de execução.
+   - Link "Projetos" no cabeçalho.
+4. Aplicar a Home, Blog (listagem, filtros, post), Projetos, Sobre/CV e 404, sem mudar o conteúdo existente nem as rotas existentes.
+5. Qualidade:
+   - Lighthouse ≥ 95 nas quatro categorias e axe sem violações continuam valendo.
+   - Teste visual básico (screenshots Playwright claro/escuro, PT/EN) das páginas principais para evitar regressões.
+```
+
+Refinamento e execução: `/speckit-clarify` (referências e avatar já decididos acima; faltam detalhes como cor de destaque e quais repositórios entram em Projetos) → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement`.
 
 ---
 
@@ -282,6 +329,8 @@ Requisitos:
 Nota para o `/speckit-plan`: considerar Resend Audiences ou a API do Buttondown + GitHub Action que detecta posts novos no merge para `main` e dispara o envio. Confirmar os limites do tier gratuito na época.
 
 #### Spec 005 (v2.0) — Áudio por post com voz clonada
+
+Referência de UI do player: o player de áudio do design-principles.info.
 
 ```text
 /speckit-specify

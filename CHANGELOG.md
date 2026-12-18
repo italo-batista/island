@@ -24,5 +24,5 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - CI on every PR and push to `main`: lint, type checking, unit tests, content and PDF freshness
   checks, static build check, browser smoke and accessibility tests, and Lighthouse ≥ 95.
 
-[Unreleased]: https://github.com/italo-batista/island/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/italo-batista/island/releases/tag/v0.1.0
+[Unreleased]: https://github.com/italohmb/island/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/italohmb/island/releases/tag/v0.1.0

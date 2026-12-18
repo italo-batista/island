@@ -60,7 +60,7 @@ Este arquivo tem duas partes:
 
 ### CI e testes — custo zero
 - **Playwright:** ferramenta open source da Microsoft, gratuita. Abre um navegador de verdade (Chromium) e simula um visitante: clica, troca idioma, verifica o que aparece. Já é usada para gerar o PDF, então não adiciona dependência nova.
-- **GitHub Actions:** minutos ilimitados em repositórios públicos (`italo-batista/island` é público). Custo: R$ 0.
+- **GitHub Actions:** minutos ilimitados em repositórios públicos (`italohmb/island` é público). Custo: R$ 0.
 - **O CI roda:** lint, typecheck, build, smoke tests Playwright (idioma, tema, rotas, impressão) e a checagem do PDF do CV. A partir da Spec 003, também `translate:status` (sem LLM).
 
 ---

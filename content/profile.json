@@ -1,0 +1,12 @@
+{
+  "name": "Ítalo Héctor de Medeiros Batista",
+  "links": [
+    { "kind": "email", "url": "mailto:contato@italohmb.dev", "label": "contato@italohmb.dev" },
+    {
+      "kind": "linkedin",
+      "url": "https://www.linkedin.com/in/italo-batista",
+      "label": "linkedin.com/in/italo-batista"
+    },
+    { "kind": "website", "url": "https://italohmb.dev", "label": "italohmb.dev" }
+  ]
+}

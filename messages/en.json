@@ -1,0 +1,75 @@
+{
+  "meta": {
+    "siteName": "Ítalo Batista",
+    "home": {
+      "title": "Ítalo Batista — Senior Data Engineer",
+      "description": "Personal site of Ítalo Batista, Senior Data Engineer: introduction, contact and CV."
+    },
+    "about": {
+      "title": "About and CV — Ítalo Batista",
+      "description": "About Ítalo Batista, plus the full CV: experience, education, skills and languages."
+    },
+    "blog": {
+      "title": "Blog — Ítalo Batista",
+      "description": "Writing by Ítalo Batista about data, engineering and ideas put into practice. Coming soon."
+    },
+    "root": {
+      "title": "Ítalo Batista",
+      "description": "Choose the language of Ítalo Batista's site."
+    },
+    "notFound": {
+      "title": "Page not found — Ítalo Batista",
+      "description": "The page you are looking for does not exist."
+    }
+  },
+  "nav": {
+    "label": "Main navigation",
+    "skip": "Skip to content",
+    "home": "Home",
+    "blog": "Blog",
+    "about": "About and CV"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "theme": {
+    "toggle": "Toggle theme",
+    "toDark": "Switch to dark theme",
+    "toLight": "Switch to light theme"
+  },
+  "home": {
+    "linksLabel": "Contact and profiles"
+  },
+  "about": {
+    "heading": "About me",
+    "cvHeading": "CV",
+    "download": "Download CV (PDF)"
+  },
+  "blog": {
+    "heading": "Blog",
+    "comingSoon": "Coming soon. The first posts are being written."
+  },
+  "cv": {
+    "summary": "Summary",
+    "experience": "Work experience",
+    "education": "Education",
+    "skills": "Skills",
+    "languages": "Languages",
+    "present": "Present",
+    "volunteer": "Volunteer",
+    "pdfTitle": "Ítalo Batista — CV"
+  },
+  "footer": {
+    "contactLabel": "Contact"
+  },
+  "notFound": {
+    "heading": "Page not found",
+    "text": "This address does not exist or has moved.",
+    "home": "Back to home"
+  },
+  "root": {
+    "text": "Choose a language:",
+    "pt": "Português (padrão)",
+    "en": "English"
+  }
+}

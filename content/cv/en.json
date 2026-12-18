@@ -1,0 +1,139 @@
+{
+  "summary": "Senior Data Engineer with 7 years of experience building reliable production data platforms, scalable pipelines, and analytics-ready data systems using Python, SQL, AWS, Airflow, and Redshift. Experienced in data modeling, data quality, observability, governance, and cost optimization, with a strong track record of building reusable platform capabilities and partnering closely with analytics and product teams.",
+  "experience": [
+    {
+      "organization": "VTEX",
+      "role": "Senior Data Engineer",
+      "start": "2020-02",
+      "end": "2026-02",
+      "highlights": [
+        {
+          "title": "Chargeback",
+          "period": "2025",
+          "text": "Architected and led the implementation of a platform-wide cost attribution system enabling infrastructure chargeback across 80%+ of the Data Platform ecosystem, combining Redshift data products, automated quality validation, QuickSight dashboards, and Slack-based operational reporting. Standardized infrastructure tagging strategies across Airflow and Infrastructure-as-Code repositories, improving governance, cost transparency, and operational observability for multiple engineering teams."
+        },
+        {
+          "title": "Data Pipelines & Analytics Models",
+          "period": "2023–2024",
+          "text": "Designed and implemented analytics-ready dimensional data models (fact and dimension tables), enabling business teams to access reliable, self-service datasets and supporting scalable analytics and reporting and pipelines."
+        },
+        {
+          "title": "Self-Service Data Framework",
+          "period": "2022",
+          "text": "Designed and implemented a self-service data modeling framework using Airflow and SQL-based abstractions, enabling non-technical stakeholders (+100 use cases) to define and deploy analytical models while improving warehouse resource efficiency and operational scalability."
+        },
+        {
+          "title": "Warehouse Optimization",
+          "period": "2022",
+          "text": "Built automated Redshift maintenance and optimization workflows (VACUUM/ANALYZE orchestration), improving query performance (decreasing average total query time by 60%), cluster health, and long-term warehouse reliability."
+        },
+        {
+          "title": "Migration & Cost Reduction",
+          "period": "2022",
+          "text": "Led the migration of large-scale Sales Performance analytics workloads from OpenSearch to Redshift, significantly reducing operational costs (+70% monthly) while increasing dashboard adoption in 80% across VTEX enterprise accounts."
+        },
+        {
+          "title": "Near Real-Time Dashboard",
+          "period": "2021",
+          "text": "Modeled Order streams to improve real-time sales tracking, resolving bottlenecks and improving accuracy; praised company-wide for query performance improvements. Partnered closely with product teams, analysts, and stakeholders to define data requirements and deliver business-critical insights."
+        },
+        {
+          "title": "Clickstream Analytics",
+          "period": "2020–2021",
+          "text": "Maintained legacy clickstream analytics stack with Spark (Scala) and OpenSearch and observability and alert system to monitor sales health."
+        },
+        {
+          "title": "Black Friday Insights",
+          "period": "2020",
+          "text": "Built pipelines and dashboards for historical Black Friday data, integrating real-time + batch data with AWS EMR, Spark, AWS Firehose & QuickSight, supporting executive strategy."
+        },
+        {
+          "title": "Additional contributions",
+          "text": "Security improvements (Portunus Secrets migration); deployment of internal Data Catalog, integrated with OpenMetadata API and enabling data governance and discoverability; enhanced git for version control and collaborative development workflows."
+        }
+      ]
+    },
+    {
+      "organization": "Solve For Good",
+      "role": "Data Analyst",
+      "start": "2020-06",
+      "end": "2020-09",
+      "volunteer": true,
+      "highlights": [
+        {
+          "text": "Built algorithmic transparency tool for Cook County (Chicago), designing explainability visualizations to ensure fairness in model decisions."
+        }
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor in Computer Science",
+      "institution": "Federal University of Campina Grande",
+      "kind": "degree",
+      "year": "2019",
+      "details": "GPA: 8.54/10.0"
+    },
+    {
+      "degree": "Data Science Certification",
+      "institution": "Correlation One",
+      "kind": "certification",
+      "year": "2020",
+      "details": "Graduated with Honors (Mar–May 2020)"
+    }
+  ],
+  "skills": [
+    { "group": "Languages", "items": ["Python", "SQL", "Java"] },
+    {
+      "group": "Data Engineering",
+      "items": [
+        "Scalable Data Pipelines",
+        "Data Modeling",
+        "Data Quality",
+        "Observability",
+        "ETL/ELT",
+        "Performance Optimization",
+        "Data Platform",
+        "Analytics Engineering",
+        "Data Governance",
+        "Self-Service Analytics"
+      ]
+    },
+    {
+      "group": "Cloud",
+      "items": ["AWS (S3, Redshift, Lambda, CDK)", "IaC", "Cloud Infrastructure"]
+    },
+    {
+      "group": "Concepts",
+      "items": [
+        "Distributed Systems",
+        "Scalable Systems",
+        "System Design",
+        "Reliability",
+        "Observability",
+        "Data Products",
+        "Research Platforms"
+      ]
+    },
+    {
+      "group": "Other",
+      "items": [
+        "Git",
+        "CI/CD fundamentals",
+        "Ownership",
+        "Spark",
+        "Snowflake",
+        "dbt",
+        "Polars",
+        "DuckDB",
+        "Iceberg",
+        "Terraform"
+      ]
+    }
+  ],
+  "languages": [
+    { "language": "Portuguese", "proficiency": "Native" },
+    { "language": "English", "proficiency": "Intermediate professional" },
+    { "language": "Spanish", "proficiency": "Basic" }
+  ]
+}

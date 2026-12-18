@@ -83,11 +83,11 @@ specs/001-site-foundation/
 ```text
 src/
 ├── app/
-│   ├── layout.tsx                 # pass-through root layout
-│   ├── page.tsx                   # static "/" with head redirect script + no-JS links
+│   ├── (root)/layout.tsx          # root layout of "/" only (head redirect script)
+│   ├── (root)/page.tsx            # static "/" no-JS links
 │   ├── global-not-found.tsx       # PT 404 document (own <html> via DocumentShell)
 │   └── [locale]/
-│       ├── layout.tsx             # <html lang>, fonts, ThemeProvider, header/footer, metadata
+│       ├── layout.tsx             # root layout of the locale pages, via DocumentShell
 │       ├── page.tsx               # Home
 │       ├── about/page.tsx         # About + CV + download link
 │       └── blog/page.tsx          # "coming soon"

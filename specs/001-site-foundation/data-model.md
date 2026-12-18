@@ -23,13 +23,13 @@ locale; "shared" fields live in one file. Every PT file has an EN file with the 
 
 - **Shared** `content/profile.json`:
   - `name` (string, required)
-  - `location` (string, required)
   - `links[]` (≥ 1): `{ kind: "email" | "linkedin" | "github" | "website", url: string,
     label: string }`. `email` uses `mailto:contato@italohmb.dev`.
   - **Rule**: no phone field exists in the schema (FR-022); the personal email address is
     rejected by a check (`check-content` denylist).
 - **Per locale** `content/profile/{pt,en}.json`:
   - `role` (string, e.g. "Engenheiro de Dados Sênior" / "Senior Data Engineer")
+  - `location` (string, localized: "Campina Grande, Brasil" / "Campina Grande, Brazil")
   - `intro` (string, Home one-paragraph summary)
   - `placeholder` (boolean)
 
@@ -44,8 +44,9 @@ locale; "shared" fields live in one file. Every PT file has an EN file with the 
 - `experience[]` (≥ 1), ordered newest first:
   - `organization` (string), `role` (string), `start` (`YYYY-MM`), `end` (`YYYY-MM` | `null` for
     current), `location` (string, optional), `volunteer` (boolean, default false)
-  - `highlights[]` (≥ 1): `{ title: string, period: string (e.g. "2025", "2023–2024"),
-    text: string }`
+  - `highlights[]` (≥ 1): `{ title?: string, period?: string (e.g. "2025", "2023–2024"),
+    text: string }`. `title` and `period` are optional because some CV bullets have neither
+    (e.g. "Additional contributions" has no period; the volunteer entry has a plain bullet)
 - `education[]` (≥ 1): `{ institution, degree, kind: "degree" | "certification", year: string,
   details?: string }` (e.g. GPA 8.54/10.0, "with Honors")
 - `skills[]` (≥ 1 groups): `{ group: string, items: string[] (≥ 1) }`

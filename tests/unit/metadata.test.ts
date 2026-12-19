@@ -28,4 +28,36 @@ describe("buildPageMetadata", () => {
     expect(meta.title).toBe("T");
     expect(meta.description).toBe("D");
   });
+
+  it("advertises the RSS feed of the page language", () => {
+    const meta = buildPageMetadata({ ...base, locale: "en", path: "" });
+    expect(meta.alternates?.types?.["application/rss+xml"]).toEqual([
+      { url: "https://italohmb.dev/en/rss.xml", title: "RSS — Ítalo Batista" },
+    ]);
+  });
+
+  it("describes posts as articles with a Twitter card", () => {
+    const meta = buildPageMetadata({
+      ...base,
+      locale: "pt",
+      path: "/blog/x",
+      article: { publishedTime: "2026-12-18", tags: ["Dados"] },
+    });
+    expect(meta.openGraph).toMatchObject({
+      type: "article",
+      publishedTime: "2026-12-18",
+      tags: ["Dados"],
+    });
+    expect(meta.twitter).toMatchObject({ card: "summary", title: "T" });
+  });
+
+  it("marks preview builds as noindex", () => {
+    expect(buildPageMetadata({ ...base, locale: "pt", path: "", noindex: true }).robots).toEqual({
+      index: false,
+      follow: false,
+    });
+    expect(
+      buildPageMetadata({ ...base, locale: "pt", path: "", noindex: false }).robots,
+    ).toBeUndefined();
+  });
 });

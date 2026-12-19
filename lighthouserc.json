@@ -9,7 +9,9 @@
         "http://localhost:3300/pt/about",
         "http://localhost:3300/en/about",
         "http://localhost:3300/pt/blog",
-        "http://localhost:3300/en/blog"
+        "http://localhost:3300/en/blog",
+        "http://localhost:3300/pt/blog/codigo-e-imagem",
+        "http://localhost:3300/en/blog/codigo-e-imagem"
       ],
       "numberOfRuns": 3,
       "settings": { "preset": "desktop" }

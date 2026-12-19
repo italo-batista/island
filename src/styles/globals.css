@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -62,4 +63,62 @@ a {
 /* "/" hides its body while the redirect script runs (FR-005a). */
 html.redirecting body {
   visibility: hidden;
+}
+
+/* Long-form typography mapped to the theme tokens (research R4). */
+.prose {
+  --tw-prose-body: var(--fg);
+  --tw-prose-headings: var(--fg);
+  --tw-prose-lead: var(--muted);
+  --tw-prose-links: var(--accent);
+  --tw-prose-bold: var(--fg);
+  --tw-prose-counters: var(--muted);
+  --tw-prose-bullets: var(--muted);
+  --tw-prose-hr: var(--border);
+  --tw-prose-quotes: var(--fg);
+  --tw-prose-quote-borders: var(--border);
+  --tw-prose-captions: var(--muted);
+  --tw-prose-code: var(--fg);
+  --tw-prose-pre-code: var(--fg);
+  --tw-prose-pre-bg: var(--code-bg);
+  --tw-prose-th-borders: var(--border);
+  --tw-prose-td-borders: var(--border);
+}
+
+/* Heading anchors: visible on hover or keyboard focus (FR-020). */
+.prose .heading-anchor {
+  margin-left: 0.4em;
+  color: var(--muted);
+  text-decoration: none;
+  opacity: 0;
+}
+.prose :is(h2, h3, h4):hover .heading-anchor,
+.prose .heading-anchor:focus-visible {
+  opacity: 1;
+}
+
+/* Code highlighting with both Shiki themes as CSS variables (research R3). */
+:root {
+  --code-bg: #f6f8fa;
+}
+html.dark {
+  --code-bg: #0d1117;
+}
+.prose pre {
+  border: 1px solid var(--border);
+  background: var(--code-bg);
+}
+code[data-theme] span {
+  color: var(--shiki-light);
+}
+html.dark code[data-theme] span {
+  color: var(--shiki-dark);
+}
+@media (prefers-color-scheme: dark) {
+  html:not(.light):not(.dark) {
+    --code-bg: #0d1117;
+  }
+  html:not(.light):not(.dark) code[data-theme] span {
+    color: var(--shiki-dark);
+  }
 }

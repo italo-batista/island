@@ -1,7 +1,17 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const URLS = ["/pt", "/en", "/pt/about", "/en/about", "/pt/blog", "/en/blog", "/pt/unknown"];
+const URLS = [
+  "/pt",
+  "/en",
+  "/pt/about",
+  "/en/about",
+  "/pt/blog",
+  "/en/blog",
+  "/pt/blog/codigo-e-imagem",
+  "/en/blog/codigo-e-imagem",
+  "/pt/unknown",
+];
 
 test.describe("accessibility scans, WCAG 2 A/AA (SC-004, FR-012a)", () => {
   for (const scheme of ["light", "dark"] as const) {

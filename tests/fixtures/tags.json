@@ -1,0 +1,26 @@
+{
+  "dados": {
+    "pt": "Dados",
+    "en": "Data"
+  },
+  "engenharia": {
+    "pt": "Engenharia",
+    "en": "Engineering"
+  },
+  "carreira": {
+    "pt": "Carreira",
+    "en": "Career"
+  },
+  "leitura": {
+    "pt": "Leitura",
+    "en": "Reading"
+  },
+  "ideias": {
+    "pt": "Ideias",
+    "en": "Ideas"
+  },
+  "ferramentas": {
+    "pt": "Ferramentas",
+    "en": "Tools"
+  }
+}

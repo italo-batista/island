@@ -1,8 +1,25 @@
 // npm run check:static — after `next build`, fail if any public page is not prerendered or if
 // request-time middleware/proxy exists (FR-019b, constitution Principle I).
+// Spec 002: also every published post page (same ISLAND_POSTS_DIR as the build) and both RSS feeds.
 import { existsSync, readFileSync } from "node:fs";
+import { getPostSlugs } from "../src/lib/blog/load.ts";
 
-const EXPECTED = ["/", "/pt", "/en", "/pt/about", "/en/about", "/pt/blog", "/en/blog"];
+const posts = getPostSlugs({ includeDrafts: false }).flatMap((slug) => [
+  `/pt/blog/${slug}`,
+  `/en/blog/${slug}`,
+]);
+const EXPECTED = [
+  "/",
+  "/pt",
+  "/en",
+  "/pt/about",
+  "/en/about",
+  "/pt/blog",
+  "/en/blog",
+  "/pt/rss.xml",
+  "/en/rss.xml",
+  ...posts,
+];
 const problems: string[] = [];
 
 for (const file of ["middleware.ts", "proxy.ts", "src/middleware.ts", "src/proxy.ts"]) {

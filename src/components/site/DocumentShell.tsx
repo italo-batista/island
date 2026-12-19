@@ -1,6 +1,8 @@
+import { Analytics } from "@vercel/analytics/next";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { htmlLang, type Locale } from "../../i18n/locales.ts";
+import { isVercel } from "../../lib/blog/env.ts";
 import { sans } from "../../styles/fonts.ts";
 import "../../styles/globals.css";
 import "../../styles/print.css";
@@ -39,6 +41,8 @@ export async function DocumentShell({
           </main>
           <Footer locale={locale} />
         </ThemeProvider>
+        {/* Cookie-free page views on Vercel builds only; absent locally and in CI (FR-029, FR-030). */}
+        {isVercel() && <Analytics />}
       </body>
     </html>
   );
